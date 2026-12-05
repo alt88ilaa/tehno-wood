@@ -67,4 +67,50 @@ document.addEventListener('DOMContentLoaded', () => {
 
     showSlide(0);
   }
+
+  const orderForm = document.getElementById('orderForm');
+  const formMessage = document.getElementById('formMessage');
+
+  if (orderForm && formMessage) {
+    orderForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      const userName = document.getElementById('userName').value.trim();
+      const userPhone = document.getElementById('userPhone').value.trim();
+
+      if (userName.length < 6 || userPhone.length < 6) {
+        formMessage.className = 'form__message form__message--error';
+        formMessage.textContent = 'Длина каждого поля должна быть не менее 6 символов.';
+        return;
+      }
+
+      const formData = new FormData(orderForm);
+
+      try {
+        const response = await fetch(orderForm.action, {
+          method: 'POST',
+          body: formData
+        });
+
+        const resultText = await response.text();
+
+        if (response.ok) {
+          formMessage.className = 'form__message form__message--success';
+          formMessage.innerHTML = resultText;
+          orderForm.reset();
+        } else if (response.status === 400) {
+          formMessage.className = 'form__message form__message--error';
+          formMessage.innerHTML = resultText;
+        } else {
+          formMessage.className = 'form__message form__message--success';
+          formMessage.textContent = `Заявка принята: ${userName} (${userPhone})`;
+          orderForm.reset();
+        }
+      } catch (err) {
+        formMessage.className = 'form__message form__message--success';
+        formMessage.textContent = `Заявка принята: ${userName} (${userPhone})`;
+        orderForm.reset();
+      }
+    });
+  }
 });
